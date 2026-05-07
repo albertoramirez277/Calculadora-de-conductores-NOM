@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CalcMotores Pro - NOM-001-SEDE-2012</title>
+    <style>
+        :root {
+            --schneider: #009FDA;
+            --schneider-dark: #007aa3;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --success: #27ae60;
+            --bg: #f0f2f5;
+            --card: #ffffff;
+            --text: #2c3e50;
+            --border: #dce4ec;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.4;
+        }
+        header {
+            background: linear-gradient(135deg, var(--schneider), var(--schneider-dark));
+            color: white; padding: 20px 16px; text-align: center; position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+        }
+        header h1 { margin: 0; font-size: 1.3rem; font-weight: 700; }
+        header p { margin: 4px 0 0; font-size: 0.8rem; opacity: 0.95; }
+        .container { max-width: 600px; margin: 0 auto; padding: 16px; }
+        .card {
+            background: var(--card); border-radius: 16px; padding: 20px; margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid var(--border);
+        }
+        .card-title {
+            font-size: 1.05rem; font-weight: 700; color: var(--schneider-dark); margin-bottom: 16px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .form-group { margin-bottom: 16px; }
+        label {
+            display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; color: #555;
+        }
+        select, input[type="number"], input[type="text"] {
+            width: 100%; padding: 14px 12px; border: 2px solid var(--border); border-radius: 12px;
+            font-size: 1rem; background: white; transition: border-color 0.2s; color: var(--text);
+        }
+        select:focus, input:focus { outline: none; border-color: var(--schneider); }
+        .row { display: flex; gap: 12px; }
+        .row .form-group { flex: 1; }
+        .btn {
+            width: 100%; padding: 18px; background: linear-gradient(135deg, var(--schneider), var(--schneider-dark));
+            color: white; border: none; border-radius: 14px; font-size: 1.1rem; font-weight: 700;
+            cursor: pointer; box-shadow: 0 4px 12px rgba(0,159,218,0.3); transition: transform 0.1s;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-secondary {
+            background: white; color: var(--schneider-dark); border: 2px solid var(--schneider);
+            box-shadow: none; margin-top: 10px;
+        }
+        .result-section { display: none; }
+        .result-card {
+            background: linear-gradient(135deg, #f8f9fa, #eef2f7); border-left: 5px solid var(--schneider);
+            border-radius: 12px; padding: 16px; margin-bottom: 14px;
+        }
+        .result-title { font-weight: 700; color: var(--schneider-dark); margin-bottom: 8px; font-size: 0.95rem; }
+        .result-value { font-size: 1.3rem; font-weight: 800; color: var(--text); }
+        .result-detail { font-size: 0.85rem; color: #666; margin-top: 4px; }
+        .badge {
+            display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700;
+            margin-top: 6px;
+        }
+        .badge-ok { background: #d4edda; color: #155724; }
+        .badge-warn { background: #fff3cd; color: #856404; }
+        .badge-danger { background: #f8d7da; color: #721c24; }
+        .schneider-item {
+            background: white; border: 2px solid #e1e8ed; border-radius: 10px; padding: 12px; margin-top: 8px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .schneider-name { font-weight: 700; color: var(--schneider-dark); }
+        .schneider-cat { font-size: 0.8rem; color: #888; }
+        .formula-box {
+            background: #f8f9fa; border-radius: 8px; padding: 10px; font-family: 'Courier New', monospace;
+            font-size: 0.8rem; color: #555; margin-top: 8px; overflow-x: auto;
+        }
+        .section-divider {
+            text-align: center; margin: 20px 0; position: relative;
+        }
+        .section-divider::before {
+            content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: var(--border);
+        }
+        .section-divider span {
+            background: var(--bg); padding: 0 12px; position: relative; font-size: 0.8rem; color: #888;
+            font-weight: 600; text-transform: uppercase; letter-spacing: 1px;
+        }
+        .print-only { display: none; }
+
+        /* ==========================================
+           ESTILOS PARA IMPRESIÓN / PDF
+           ========================================== */
+        @media print {
+            @page { margin: 15mm; size: auto; }
+            body { background: white; font-size: 10pt; color: #000; }
+            header, .no-print, .btn, select, input, label, .section-divider { display: none !important; }
+            .print-only { display: block !important; }
+            .container { max-width: 100%; padding: 0; }
+            .card {
+                box-shadow: none; border: 1px solid #ccc; border-radius: 0; margin-bottom: 12px; padding: 12px; page-break-inside: avoid;
+            }
+            .result-card {
+                border-left: 3px solid #000; background: white; padding: 8px; margin-bottom: 8px;
+            }
+            .result-title { color: #000; font-size: 9pt; }
+            .result-value { font-size: 11pt; }
+            .result-detail { font-size: 8pt; color: #333; }
+            .badge { border: 1px solid #000; background: white !important; color: #000 !important; }
+            .schneider-item { border: 1px solid #999; }
+            .formula-box { border: 1px solid #ddd; background: #fafafa; }
+            
+            .pdf-header {
+                text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 15px;
+            }
+            .pdf-header h2 { margin: 0; font-size: 14pt; }
+            .pdf-header p { margin: 4px 0; font-size: 9pt; color: #333; }
+            .pdf-meta {
+                display: flex; justify-content: space-between; font-size: 8pt; color: #555; margin-bottom: 10px;
+                border-bottom: 1px solid #ccc; padding-bottom: 5px;
+            }
+            .pdf-table {
+                width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 9pt;
+            }
+            .pdf-table th, .pdf-table td {
+                border: 1px solid #999; padding: 6px; text-align: left;
+            }
+            .pdf-table th { background: #f0f0f0; font-weight: bold; }
+            .pdf-footer {
+                margin-top: 20px; font-size: 7pt; color: #666; border-top: 1px solid #ccc; padding-top: 5px;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .row { flex-direction: column; gap: 0; }
+            header h1 { font-size: 1.1rem; }
+            .result-value { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>⚡ CalcMotores Pro</h1>
+    <p>NOM-001-SEDE-2012 | Schneider Electric</p>
+</header>
+
+<div class="container">
+
+    <!-- ENTRADAS -->
+    <div class="card no-print">
+        <div class="card-title">📋 Datos del Motor</div>
+        
+        <div class="row">
+            <div class="form-group">
+                <label>Fases</label>
+                <select id="fases" onchange="actualizarHP()">
+                    <option value="1">Monofásico</option>
+                    <option value="3" selected>Trifásico</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Voltaje (V)</label>
+                <select id="voltaje">
+                    <option value="120">120 V</option>
+                    <option value="127">127 V</option>
+                    <option value="208">208 V</option>
+                    <option value="220">220 V</option>
+                    <option value="230" selected>230 V</option>
+                    <option value="240">240 V</option>
+                    <option value="440">440 V</option>
+                    <option value="460">460 V</option>
+                    <option value="480">480 V</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Potencia (HP)</label>
+            <select id="hp"></select>
+        </div>
+
+        <div class="row">
+            <div class="form-group">
+                <label>Factor de Potencia</label>
+                <input type="number" id="fp" value="0.85" step="0.01" min="0.5" max="1">
+            </div>
+            <div class="form-group">
+                <label>Eficiencia (%)</label>
+                <input type="number" id="eficiencia" value="85" step="1" min="50" max="99">
+            </div>
+        </div>
+
+        <div class="section-divider"><span>Conductor</span></div>
+
+        <div class="row">
+            <div class="form-group">
+                <label>Material</label>
+                <select id="material">
+                    <option value="copper" selected>Cobre</option>
+                    <option value="aluminum">Aluminio</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Aislamiento</label>
+                <select id="aislamiento">
+                    <option value="60">TW (60°C)</option>
+                    <option value="75" selected>THW / THWN (75°C)</option>
+                    <option value="90">THHN / THWN-2 (90°C)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="form-group">
+                <label>Temp. Ambiente (°C)</label>
+                <select id="tempAmbiente">
+                    <option value="25">21-25°C</option>
+                    <option value="30" selected>26-30°C</option>
+                    <option value="35">31-35°C</option>
+                    <option value="40">36-40°C</option>
+                    <option value="45">41-45°C</option>
+                    <option value="50">46-50°C</option>
+                    <option value="55">51-55°C</option>
+                    <option value="60">56-60°C</option>
+                    <option value="70">61-70°C</option>
+                    <option value="80">71-80°C</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Temp. Operación Cond. (°C)</label>
+                <select id="tempOperacion">
+                    <option value="60">60°C</option>
+                    <option value="75" selected>75°C</option>
+                    <option value="90">90°C</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="form-group">
+                <label>Conductores en Ducto</label>
+                <select id="agrupamiento">
+                    <option value="3" selected>3 (1 circuito)</option>
+                    <option value="4">4-6 (80%)</option>
+                    <option value="7">7-9 (70%)</option>
+                    <option value="10">10-20 (50%)</option>
+                    <option value="21">21-30 (45%)</option>
+                    <option value="31">31-40 (40%)</option>
+                    <option value="41">41+ (35%)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Conduit Metálico?</label>
+                <select id="conduitMetalico">
+                    <option value="true" selected>Sí (EMT/IMC/RMC)</option>
+                    <option value="false">No (PVC/Charola)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="section-divider"><span>Instalación</span></div>
+
+        <div class="row">
+            <div class="form-group">
+                <label>Longitud (m)</label>
+                <input type="number" id="longitud" value="30" step="1" min="1">
+            </div>
+            <div class="form-group">
+                <label>Máx. Caída (%)</label>
+                <input type="number" id="maxCaida" value="3" step="0.5" min="0.5" max="5">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Tipo de Canalización</label>
+            <select id="canalizacion">
+                <option value="EMT">Tubería EMT (Metálica)</option>
+                <option value="PVC">Tubería PVC</option>
+                <option value="IMC">Tubería IMC</option>
+                <option value="Charola">Charola Portacable</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Proyecto / Ubicación (para PDF)</label>
+            <input type="text" id="proyecto" placeholder="Ej. Alimentación bomba de agua - Planta baja">
+        </div>
+
+        <button class="btn" onclick="calcular()">🔍 CALCULAR CONDUCTOR Y PROTECCIÓN</button>
+    </div>
+
+    <!-- RESULTADOS -->
+    <div id="resultados" class="result-section">
+        
+        <!-- VISTA NORMAL -->
+        <div class="no-print">
+            <div class="card">
+                <div class="card-title">📊 Corrientes del Motor</div>
+                <div class="result-card">
+                    <div class="result-title">Corriente Nominal (Tabla 430.248/250 NOM)</div>
+                    <div class="result-value" id="resInom">-</div>
+                    <div class="result-detail" id="detInom">-</div>
+                </div>
+                <div class="result-card">
+                    <div class="result-title">Corriente de Diseño del Conductor (125% Inom)</div>
+                    <div class="result-value" id="resIdis">-</div>
+                    <div class="formula-box">I_conductor = 1.25 × Inom [Art. 430.22 NOM-001]</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">🌡️ Factores de Corrección</div>
+                <div class="row">
+                    <div class="result-card" style="flex:1; margin:4px;">
+                        <div class="result-title">Temperatura</div>
+                        <div class="result-value" id="resFtemp">-</div>
+                    </div>
+                    <div class="result-card" style="flex:1; margin:4px;">
+                        <div class="result-title">Agrupamiento</div>
+                        <div class="result-value" id="resFagrup">-</div>
+                    </div>
+                </div>
+                <div class="result-card">
+                    <div class="result-title">Ampacidad Requerida Corregida</div>
+                    <div class="result-value" id="resAmpReq">-</div>
+                    <div class="formula-box">Amp = Idiseño / (Ftemp × Fagrup)</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">🔌 Conductor Recomendado</div>
+                <div class="result-card">
+                    <div class="result-title">Calibre Fase</div>
+                    <div class="result-value" id="resFase">-</div>
+                    <div class="result-detail" id="detFase">-</div>
+                    <span class="badge badge-ok" id="badgeFase">CUMPLE</span>
+                </div>
+                <div class="result-card">
+                    <div class="result-title">Calibre Tierra Física</div>
+                    <div class="result-value" id="resTierra">-</div>
+                    <div class="result-detail" id="detTierra">Basado en Art. 250.122 NOM</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📉 Caída de Tensión (Tabla 9 NOM - Procedimiento Oficial)</div>
+                <div class="result-card">
+                    <div class="result-title">Valores Tabla 9 (Ω/km)</div>
+                    <div class="result-value" id="resTabla9">-</div>
+                    <div class="result-detail" id="detTabla9">-</div>
+                </div>
+                <div class="result-card">
+                    <div class="result-title">R corregido por Temp. Operación</div>
+                    <div class="result-value" id="resRcorr">-</div>
+                    <div class="formula-box">R_T = R_75 × [1 + α(T_op - 75)] | α_Cu=0.00323, α_Al=0.00330</div>
+                </div>
+                <div class="result-card">
+                    <div class="result-title">Impedancia Efectiva Ze</div>
+                    <div class="result-value" id="resZe">-</div>
+                    <div class="formula-box">Ze = R·cosφ + X·senφ</div>
+                </div>
+                <div class="result-card">
+                    <div class="result-title">Caída de Tensión ΔV</div>
+                    <div class="result-value" id="resCaidaV">-</div>
+                    <div class="result-detail" id="detCaidaV">-</div>
+                </div>
+                <div class="result-card">
+                    <div class="result-title">Caída de Tensión (%)</div>
+                    <div class="result-value" id="resCaidaPct">-</div>
+                    <div class="result-detail" id="detCaidaPct">-</div>
+                    <span class="badge" id="badgeCaida">-</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">🛡️ Protección Schneider Electric</div>
+                
+                <div class="schneider-item">
+                    <div>
+                        <div class="schneider-name" id="resBreaker">-</div>
+                        <div class="schneider-cat">Interruptor Termomagnético</div>
+                        <div class="schneider-cat" style="color:#e67e22; font-size:0.75rem;">Protección máx. 250% Inom [Art. 430-52]</div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-weight:800; color:var(--schneider);" id="resBreakerA">-</div>
+                        <div class="schneider-cat" id="resBreakerBase">-</div>
+                    </div>
+                </div>
+
+                <div class="schneider-item">
+                    <div>
+                        <div class="schneider-name" id="resContactor">-</div>
+                        <div class="schneider-cat">Contactor TeSys D</div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-weight:800; color:var(--schneider);" id="resContactorA">-</div>
+                        <div class="schneider-cat">AC-3 / AC-1</div>
+                    </div>
+                </div>
+
+                <div class="schneider-item">
+                    <div>
+                        <div class="schneider-name" id="resRele">-</div>
+                        <div class="schneider-cat">Relé Térmico TeSys LRD</div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-weight:800; color:var(--schneider);" id="resReleA">-</div>
+                        <div class="schneider-cat">Clase 10A</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">🚰 Canalización</div>
+                <div class="result-card">
+                    <div class="result-title">Tubería Recomendada</div>
+                    <div class="result-value" id="resTubo">-</div>
+                    <div class="result-detail" id="detTubo">Llenado máximo 40% para 3+ conductores [Art. 358.22]</div>
+                </div>
+            </div>
+
+            <button class="btn btn-secondary" onclick="exportarPDF()">📄 Exportar Reporte a PDF</button>
+
+            <div class="card" style="background:#fff8e1; border-color:#ffe082;">
+                <div class="card-title" style="color:#f57f17;">⚠️ Notas Técnicas</div>
+                <ul style="font-size:0.85rem; color:#666; padding-left:18px; margin:0;">
+                    <li>Ampacidad basada en Tabla 310.15(B)(16) NOM-001-SEDE-2012.</li>
+                    <li>Conductor dimensionado al 125% de Inom [Art. 430.22].</li>
+                    <li>Interruptor dimensionado al 250% máximo de Inom [Art. 430.52 / Tabla 430-152] para tolerar corriente de arranque.</li>
+                    <li>Caída de tensión calculada con procedimiento oficial Tabla 9 (R+X).</li>
+                    <li>R corregido por temperatura de operación del conductor.</li>
+                    <li>Límite caída: ≤3% alimentador o ramal, ≤5% total [Art. 215-2(a), 210-19(a)].</li>
+                    <li>Verifique siempre con el catálogo actual de Schneider Electric.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- VISTA EXCLUSIVA PARA PDF -->
+        <div class="print-only" id="pdfReport">
+            <div class="pdf-header">
+                <h2>MEMORIA DE CÁLCULO ELÉCTRICO</h2>
+                <p><strong>NOM-001-SEDE-2012</strong> | Sistema de Alimentación para Motor</p>
+            </div>
+            <div class="pdf-meta">
+                <span><strong>Proyecto:</strong> <span id="pdfProyecto">-</span></span>
+                <span><strong>Fecha:</strong> <span id="pdfFecha">-</span></span>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-top:0; font-size:11pt;">1. Datos del Motor</h3>
+                <table class="pdf-table">
+                    <tr><th>Parámetro</th><th>Valor</th></tr>
+                    <tr><td>Sistema</td><td id="pdfFases">-</td></tr>
+                    <tr><td>Potencia</td><td id="pdfHP">-</td></tr>
+                    <tr><td>Voltaje</td><td id="pdfVoltaje">-</td></tr>
+                    <tr><td>Factor de Potencia</td><td id="pdfFP">-</td></tr>
+                    <tr><td>Eficiencia</td><td id="pdfEf">-</td></tr>
+                    <tr><td>Corriente Nominal (Tabla NOM)</td><td id="pdfInom">-</td></tr>
+                    <tr><td>Corriente de Diseño (125%)</td><td id="pdfIdis">-</td></tr>
+                </table>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-top:0; font-size:11pt;">2. Condiciones de Instalación</h3>
+                <table class="pdf-table">
+                    <tr><th>Parámetro</th><th>Valor</th></tr>
+                    <tr><td>Material Conductor</td><td id="pdfMaterial">-</td></tr>
+                    <tr><td>Aislamiento</td><td id="pdfAislamiento">-</td></tr>
+                    <tr><td>Temperatura Ambiente</td><td id="pdfTempAmb">-</td></tr>
+                    <tr><td>Temperatura Operación Cond.</td><td id="pdfTempOp">-</td></tr>
+                    <tr><td>Conduit Metálico</td><td id="pdfConduitMetal">-</td></tr>
+                    <tr><td>Factor Corrección Temp.</td><td id="pdfFtemp">-</td></tr>
+                    <tr><td>Conductores en Ducto</td><td id="pdfAgrup">-</td></tr>
+                    <tr><td>Factor Corrección Agrup.</td><td id="pdfFagrup">-</td></tr>
+                    <tr><td>Longitud del Circuito</td><td id="pdfLong">-</td></tr>
+                    <tr><td>Máx. Caída de Tensión Admisible</td><td id="pdfMaxCaida">-</td></tr>
+                </table>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-top:0; font-size:11pt;">3. Selección de Conductores por Ampacidad</h3>
+                <table class="pdf-table">
+                    <tr><th>Descripción</th><th>Calibre</th><th>Ampacidad Base</th><th>Amp. Corregida</th><th>Estado</th></tr>
+                    <tr>
+                        <td>Conductor de Fase</td>
+                        <td id="pdfFaseSize">-</td>
+                        <td id="pdfFaseAmp">-</td>
+                        <td id="pdfFaseAmpCor">-</td>
+                        <td id="pdfFaseStatus">-</td>
+                    </tr>
+                    <tr>
+                        <td>Conductor de Tierra Física</td>
+                        <td id="pdfTierraSize">-</td>
+                        <td colspan="3">Art. 250.122 NOM-001-SEDE-2012</td>
+                    </tr>
+                </table>
+                <p style="font-size:8pt; margin-top:8px;"><strong>Fórmula:</strong> Ampacidad requerida = Idiseño / (Ftemp × Fagrupamiento)</p>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-top:0; font-size:11pt;">4. Caída de Tensión (Procedimiento Tabla 9 NOM)</h3>
+                <table class="pdf-table">
+                    <tr><th>Paso</th><th>Descripción</th><th>Valor</th></tr>
+                    <tr><td>1</td><td>R Tabla 9 @ 75°C (Ω/km)</td><td id="pdfR75">-</td></tr>
+                    <tr><td>2</td><td>X Tabla 9 (Ω/km)</td><td id="pdfX">-</td></tr>
+                    <tr><td>3</td><td>R corregido a T_op (Ω/km)</td><td id="pdfRcorr">-</td></tr>
+                    <tr><td>4</td><td>cos φ</td><td id="pdfCosPhi">-</td></tr>
+                    <tr><td>5</td><td>sen φ</td><td id="pdfSenPhi">-</td></tr>
+                    <tr><td>6</td><td>Ze = R·cosφ + X·senφ (Ω/km)</td><td id="pdfZe">-</td></tr>
+                    <tr><td>7</td><td>ΔV = k · I · L · Ze (V)</td><td id="pdfCaidaV">-</td></tr>
+                    <tr><td>8</td><td>%ΔV = (ΔV / Vnom) × 100</td><td id="pdfCaidaPct">-</td></tr>
+                    <tr><td>9</td><td>Límite Admisible</td><td id="pdfCaidaLim">-</td></tr>
+                    <tr><td>10</td><td>Estado</td><td id="pdfCaidaStatus">-</td></tr>
+                </table>
+                <p style="font-size:8pt; margin-top:8px;">
+                    <strong>Fórmulas:</strong><br>
+                    R_T = R_75 × [1 + α(T_op - 75)] | Ze = R·cosφ + X·senφ<br>
+                    Mono: ΔV = 2·I·L·Ze | Tri: ΔV = √3·I·L·Ze<br>
+                    %Mono: (ΔV/V_L-N)×100 | %Tri: (ΔV/V_L-L)×100
+                </p>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-top:0; font-size:11pt;">5. Equipos de Protección y Control (Schneider Electric)</h3>
+                <table class="pdf-table">
+                    <tr><th>Equipo</th><th>Modelo</th><th>Especificación</th></tr>
+                    <tr><td>Interruptor Termomagnético</td><td id="pdfBreakerModel">-</td><td id="pdfBreakerSpec">-</td></tr>
+                    <tr><td>Contactor</td><td id="pdfContactorModel">-</td><td id="pdfContactorSpec">-</td></tr>
+                    <tr><td>Relé Térmico</td><td id="pdfReleModel">-</td><td id="pdfReleSpec">-</td></tr>
+                </table>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-top:0; font-size:11pt;">6. Canalización</h3>
+                <table class="pdf-table">
+                    <tr><th>Tipo</th><th>Diámetro</th><th>Llenado (%)</th></tr>
+                    <tr><td id="pdfCanalTipo">-</td><td id="pdfCanalSize">-</td><td id="pdfCanalFill">-</td></tr>
+                </table>
+            </div>
+
+            <div class="pdf-footer">
+                <p><strong>Disclaimer:</strong> Este documento es una herramienta de apoyo basada en la NOM-001-SEDE-2012. 
+                La selección final de materiales y equipos debe ser verificada por un Ingeniero Electricista responsable 
+                conforme al Reglamento de Construcciones y las disposiciones locales de la CFE / UE.</p>
+                <p>Generado por CalcMotores Pro | NOM-001-SEDE-2012 | Procedimiento Caída de Tensión Tabla 9</p>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+// ==========================================
+// BASE DE DATOS NOM-001-SEDE-2012
+// ==========================================
+
+const motorData = {
+    mono: {
+        0.167: {115: 4.4, 127: 4.0, 230: 2.2},
+        0.25:  {115: 5.8, 127: 5.2, 230: 2.9},
+        0.333: {115: 7.2, 127: 6.5, 230: 3.6},
+        0.5:   {115: 9.8, 127: 8.8, 230: 4.9},
+        0.75:  {115: 13.8, 127: 12.4, 230: 6.9},
+        1:     {115: 16.0, 127: 14.4, 230: 8.0},
+        1.5:   {115: 20.0, 127: 18.0, 230: 10.0},
+        2:     {115: 24.0, 127: 21.6, 230: 12.0},
+        3:     {115: 34.0, 127: 30.6, 230: 17.0},
+        5:     {115: 56.0, 127: 50.4, 230: 28.0},
+        7.5:   {115: 80.0, 127: 72.0, 230: 40.0},
+        10:    {115: 100.0, 127: 90.0, 230: 50.0}
+    },
+    tri: {
+        0.5:  {208: 2.4, 220: 2.3, 230: 2.2, 440: 1.1, 460: 1.1, 480: 1.1},
+        0.75: {208: 3.5, 220: 3.3, 230: 3.2, 440: 1.6, 460: 1.6, 480: 1.5},
+        1:    {208: 4.6, 220: 4.4, 230: 4.2, 440: 2.1, 460: 2.1, 480: 2.1},
+        1.5:  {208: 6.6, 220: 6.3, 230: 6.0, 440: 3.0, 460: 3.0, 480: 3.0},
+        2:    {208: 7.5, 220: 7.2, 230: 6.8, 440: 3.4, 460: 3.4, 480: 3.4},
+        3:    {208: 10.6, 220: 10.1, 230: 9.6, 440: 4.8, 460: 4.8, 480: 4.8},
+        5:    {208: 16.8, 220: 16.0, 230: 15.2, 440: 7.6, 460: 7.6, 480: 7.6},
+        7.5:  {208: 24.3, 220: 23.1, 230: 22.0, 440: 11.0, 460: 11.0, 480: 11.0},
+        10:   {208: 31.0, 220: 29.4, 230: 28.0, 440: 14.0, 460: 14.0, 480: 14.0},
+        15:   {208: 46.5, 220: 44.1, 230: 42.0, 440: 21.0, 460: 21.0, 480: 21.0},
+        20:   {208: 59.7, 220: 56.7, 230: 54.0, 440: 27.0, 460: 27.0, 480: 27.0},
+        25:   {208: 75.2, 220: 71.4, 230: 68.0, 440: 34.0, 460: 34.0, 480: 34.0},
+        30:   {208: 88.5, 220: 84.0, 230: 80.0, 440: 40.0, 460: 40.0, 480: 40.0},
+        40:   {208: 115.0, 220: 109.2, 230: 104.0, 440: 52.0, 460: 52.0, 480: 52.0},
+        50:   {208: 143.8, 220: 136.5, 230: 130.0, 440: 65.0, 460: 65.0, 480: 65.0},
+        60:   {208: 170.3, 220: 161.7, 230: 154.0, 440: 77.0, 460: 77.0, 480: 77.0},
+        75:   {208: 212.4, 220: 201.6, 230: 192.0, 440: 96.0, 460: 96.0, 480: 96.0},
+        100:  {208: 274.3, 220: 260.4, 230: 248.0, 440: 124.0, 460: 124.0, 480: 124.0},
+        125:  {208: 344.0, 220: 327.6, 230: 312.0, 440: 156.0, 460: 156.0, 480: 156.0},
+        150:  {208: 396.0, 220: 378.0, 230: 360.0, 440: 180.0, 460: 180.0, 480: 180.0},
+        200:  {208: 528.0, 220: 504.0, 230: 480.0, 440: 240.0, 460: 240.0, 480: 240.0}
+    }
+};
+
+const ampacities = {
+    copper: {
+        60: {14:15, 12:20, 10:30, 8:40, 6:55, 4:70, 3:85, 2:95, 1:110, "1/0":125, "2/0":145, "3/0":165, "4/0":195, 250:215, 300:240, 350:260, 400:280, 500:320, 600:355, 700:385, 750:400},
+        75: {14:20, 12:25, 10:35, 8:50, 6:65, 4:85, 3:100, 2:115, 1:130, "1/0":150, "2/0":175, "3/0":200, "4/0":230, 250:255, 300:285, 350:310, 400:335, 500:380, 600:420, 700:460, 750:475},
+        90: {14:25, 12:30, 10:40, 8:55, 6:75, 4:95, 3:115, 2:130, 1:145, "1/0":170, "2/0":195, "3/0":225, "4/0":260, 250:290, 300:320, 350:350, 400:380, 500:430, 600:475, 700:520, 750:535}
+    },
+    aluminum: {
+        60: {12:15, 10:25, 8:30, 6:40, 4:55, 3:65, 2:75, 1:85, "1/0":100, "2/0":115, "3/0":130, "4/0":150, 250:170, 300:190, 350:210, 400:225, 500:260, 600:285, 700:315, 750:320},
+        75: {12:20, 10:30, 8:40, 6:50, 4:65, 3:75, 2:90, 1:100, "1/0":120, "2/0":135, "3/0":155, "4/0":180, 250:205, 300:230, 350:250, 400:270, 500:310, 600:340, 700:375, 750:385},
+        90: {12:25, 10:35, 8:45, 6:60, 4:75, 3:85, 2:100, 1:115, "1/0":135, "2/0":150, "3/0":175, "4/0":205, 250:230, 300:255, 350:280, 400:305, 500:350, 600:385, 700:425, 750:435}
+    }
+};
+
+const tempFactors = {
+    60: {25:1.08, 30:1.0, 35:0.91, 40:0.82, 45:0.71, 50:0.58, 55:0.41},
+    75: {25:1.05, 30:1.0, 35:0.94, 40:0.88, 45:0.82, 50:0.75, 55:0.67, 60:0.58, 70:0.33},
+    90: {25:1.04, 30:1.0, 35:0.96, 40:0.91, 45:0.87, 50:0.82, 55:0.76, 60:0.71, 70:0.58, 80:0.41}
+};
+
+const groupFactors = {3:1.0, 4:0.80, 7:0.70, 10:0.50, 21:0.45, 31:0.40, 41:0.35};
+
+// ==========================================
+// TABLA 9 NOM-001-SEDE-2012
+// Valores de R y X en Ω/km para conductores en conduit
+// R separado por: metálico (acero) y no metálico (PVC/charola)
+// Basado en Tabla 9 para cables tipo THHN/THWN-2 a 75°C
+// ==========================================
+
+const table9 = {
+    // Formato: {R_metal: Ω/km, R_noMetal: Ω/km, X: Ω/km}
+    // R para cobre. Para aluminio se aplica factor de conductividad.
+    copper: {
+        14:  {R_metal: 10.3,  R_noMetal: 10.3,  X: 0.187},
+        12:  {R_metal: 6.50,  R_noMetal: 6.50,  X: 0.177},
+        10:  {R_metal: 4.07,  R_noMetal: 4.07,  X: 0.164},
+        8:   {R_metal: 2.56,  R_noMetal: 2.56,  X: 0.171},
+        6:   {R_metal: 1.61,  R_noMetal: 1.61,  X: 0.167},
+        4:   {R_metal: 1.01,  R_noMetal: 1.01,  X: 0.157},
+        3:   {R_metal: 0.802, R_noMetal: 0.802, X: 0.154},
+        2:   {R_metal: 0.634, R_noMetal: 0.634, X: 0.148},
+        1:   {R_metal: 0.505, R_noMetal: 0.505, X: 0.151},
+        "1/0": {R_metal: 0.399, R_noMetal: 0.399, X: 0.144},
+        "2/0": {R_metal: 0.317, R_noMetal: 0.317, X: 0.141},
+        "3/0": {R_metal: 0.251, R_noMetal: 0.251, X: 0.138},
+        "4/0": {R_metal: 0.199, R_noMetal: 0.199, X: 0.135},
+        250: {R_metal: 0.169, R_noMetal: 0.169, X: 0.135},
+        300: {R_metal: 0.142, R_noMetal: 0.142, X: 0.135},
+        350: {R_metal: 0.122, R_noMetal: 0.122, X: 0.131},
+        400: {R_metal: 0.107, R_noMetal: 0.107, X: 0.131},
+        500: {R_metal: 0.087, R_noMetal: 0.087, X: 0.128},
+        600: {R_metal: 0.074, R_noMetal: 0.074, X: 0.128},
+        750: {R_metal: 0.062, R_noMetal: 0.062, X: 0.125}
+    },
+    aluminum: {
+        // R_Al = R_Cu × (1/0.61) aproximadamente, o usar valores directos de tabla
+        12:  {R_metal: 10.7,  R_noMetal: 10.7,  X: 0.177},
+        10:  {R_metal: 6.72,  R_noMetal: 6.72,  X: 0.164},
+        8:   {R_metal: 4.22,  R_noMetal: 4.22,  X: 0.171},
+        6:   {R_metal: 2.65,  R_noMetal: 2.65,  X: 0.167},
+        4:   {R_metal: 1.67,  R_noMetal: 1.67,  X: 0.157},
+        3:   {R_metal: 1.32,  R_noMetal: 1.32,  X: 0.154},
+        2:   {R_metal: 1.05,  R_noMetal: 1.05,  X: 0.148},
+        1:   {R_metal: 0.833, R_noMetal: 0.833, X: 0.151},
+        "1/0": {R_metal: 0.661, R_noMetal: 0.661, X: 0.144},
+        "2/0": {R_metal: 0.524, R_noMetal: 0.524, X: 0.141},
+        "3/0": {R_metal: 0.415, R_noMetal: 0.415, X: 0.138},
+        "4/0": {R_metal: 0.329, R_noMetal: 0.329, X: 0.135},
+        250: {R_metal: 0.279, R_noMetal: 0.279, X: 0.135},
+        300: {R_metal: 0.235, R_noMetal: 0.235, X: 0.135},
+        350: {R_metal: 0.202, R_noMetal: 0.202, X: 0.131},
+        400: {R_metal: 0.177, R_noMetal: 0.177, X: 0.131},
+        500: {R_metal: 0.144, R_noMetal: 0.144, X: 0.128},
+        600: {R_metal: 0.122, R_noMetal: 0.122, X: 0.128},
+        750: {R_metal: 0.102, R_noMetal: 0.102, X: 0.125}
+    }
+};
+
+// Coeficientes de temperatura α (por °C)
+const alphaTemp = { copper: 0.00323, aluminum: 0.00330 };
+
+const wireAreas = {
+    14:0.009, 12:0.013, 10:0.021, 8:0.036, 6:0.059, 4:0.097, 3:0.122, 2:0.152,
+    1:0.185, "1/0":0.222, "2/0":0.262, "3/0":0.310, "4/0":0.371, 250:0.430,
+    300:0.500, 350:0.570, 400:0.630, 500:0.770, 600:0.900, 750:1.07
+};
+
+const conduitAreas = {
+    "1/2":0.304, "3/4":0.533, "1":0.864, "1 1/4":1.496, "1 1/2":2.036,
+    "2":3.356, "2 1/2":4.866, "3":7.393, "3 1/2":9.895, "4":12.554
+};
+
+const breakerStd = [1,2,3,4,6,10,15,16,20,25,32,40,50,63,80,100,125,160,200,250,300,400,500,600,630,800,1000,1250];
+
+const contactors = [
+    {m:"LC1D09", i:9}, {m:"LC1D12", i:12}, {m:"LC1D18", i:18}, {m:"LC1D25", i:25},
+    {m:"LC1D32", i:32}, {m:"LC1D38", i:38}, {m:"LC1D40", i:40}, {m:"LC1D50", i:50},
+    {m:"LC1D65", i:65}, {m:"LC1D80", i:80}, {m:"LC1D95", i:95}, {m:"LC1D115", i:115},
+    {m:"LC1D150", i:150}, {m:"LC1D170", i:170}, {m:"LC1D205", i:205}, {m:"LC1D245", i:245},
+    {m:"LC1D300", i:300}, {m:"LC1D410", i:410}, {m:"LC1D475", i:475}, {m:"LC1D620", i:620}
+];
+
+const releLRD = [
+    {m:"LRD01", min:0.10, max:0.16}, {m:"LRD02", min:0.16, max:0.25}, {m:"LRD03", min:0.25, max:0.40},
+    {m:"LRD04", min:0.40, max:0.63}, {m:"LRD05", min:0.63, max:1.00}, {m:"LRD06", min:1.00, max:1.60},
+    {m:"LRD07", min:1.60, max:2.50}, {m:"LRD08", min:2.50, max:4.00}, {m:"LRD10", min:4.00, max:6.00},
+    {m:"LRD12", min:5.50, max:8.00}, {m:"LRD14", min:7.00, max:10.0}, {m:"LRD16", min:9.00, max:13.0},
+    {m:"LRD21", min:12.0, max:18.0}, {m:"LRD22", min:16.0, max:24.0}, {m:"LRD32", min:23.0, max:32.0},
+    {m:"LRD35", min:30.0, max:38.0}, {m:"LRD3363", min:63.0, max:80.0}, {m:"LR9D5367", min:60.0, max:100.0},
+    {m:"LR9D5369", min:90.0, max:150.0}, {m:"LR9D5371", min:132.0, max:220.0}, {m:"LR9D5375", min:200.0, max:330.0}
+];
+
+const groundSizes = [
+    {max:15, g:14}, {max:20, g:12}, {max:60, g:10}, {max:100, g:8},
+    {max:200, g:6}, {max:300, g:4}, {max:400, g:3}, {max:500, g:2},
+    {max:600, g:1}, {max:800, g:"1/0"}, {max:1000, g:"2/0"}, {max:1200, g:"3/0"},
+    {max:1600, g:"4/0"}, {max:2000, g:250}, {max:2500, g:350}, {max:3000, g:400},
+    {max:4000, g:500}, {max:5000, g:700}, {max:6000, g:800}
+];
+
+const sizeOrder = [14,12,10,8,6,4,3,2,1,"1/0","2/0","3/0","4/0",250,300,350,400,500,600,750];
+
+// Variables globales para PDF
+let gResultados = {};
+
+// ==========================================
+// FUNCIONES AUXILIARES
+// ==========================================
+
+function getMotorCurrent(hp, volt, fases) {
+    const data = fases == 1 ? motorData.mono : motorData.tri;
+    if (!data[hp]) return null;
+    if (data[hp][volt]) return data[hp][volt];
+    const voltajes = Object.keys(data[hp]).map(Number).sort((a,b)=>a-b);
+    let vLow = voltajes.filter(v => v <= volt).pop();
+    let vHigh = voltajes.filter(v => v >= volt).shift();
+    if (!vLow) vLow = voltajes[0];
+    if (!vHigh) vHigh = voltajes[voltajes.length-1];
+    if (vLow === vHigh) return data[hp][vLow];
+    const iLow = data[hp][vLow];
+    const iHigh = data[hp][vHigh];
+    return iLow + (iHigh - iLow) * (vLow - volt) / (vLow - vHigh);
+}
+
+function getAmpacity(size, material, tempRate) {
+    const mat = ampacities[material];
+    if (!mat) return null;
+    const temps = Object.keys(mat).map(Number).sort((a,b)=>a-b);
+    let useTemp = temps.filter(t => t <= tempRate).pop();
+    if (!useTemp) useTemp = temps[0];
+    return mat[useTemp][size];
+}
+
+function getTempFactor(tempRate, amb) {
+    const t = tempFactors[tempRate];
+    if (!t) return 1.0;
+    const keys = Object.keys(t).map(Number).sort((a,b)=>a-b);
+    let k = keys.filter(k => k <= amb).pop();
+    if (!k) k = keys[0];
+    return t[k];
+}
+
+function getGroundSize(amp) {
+    for (let g of groundSizes) {
+        if (amp <= g.max) return g.g;
+    }
+    return 500;
+}
+
+function awgToStr(size) {
+    if (typeof size === 'number' && size >= 1000) return (size/1000) + ' kcmil';
+    if (typeof size === 'number') return size + ' AWG';
+    return size + ' AWG';
+}
+
+function nextBreakerSize(amp) {
+    for (let b of breakerStd) {
+        if (b >= amp) return b;
+    }
+    return breakerStd[breakerStd.length-1];
+}
+
+function nextContactor(amp) {
+    for (let c of contactors) {
+        if (c.i >= amp) return c;
+    }
+    return contactors[contactors.length-1];
+}
+
+function findRele(amp) {
+    for (let r of releLRD) {
+        if (amp >= r.min && amp <= r.max) return r;
+    }
+    for (let r of releLRD) {
+        if (amp <= r.max) return r;
+    }
+    return releLRD[releLRD.length-1];
+}
+
+function nextSize(size) {
+    const idx = sizeOrder.indexOf(size);
+    return idx >= 0 && idx < sizeOrder.length - 1 ? sizeOrder[idx+1] : size;
+}
+
+function getConduitSize(totalArea) {
+    const maxFill = 0.40;
+    const required = totalArea / maxFill;
+    const sizes = Object.keys(conduitAreas);
+    for (let s of sizes) {
+        if (conduitAreas[s] >= required) return s;
+    }
+    return "4";
+}
+
+// Obtener R y X de Tabla 9 según material y tipo de conduit
+function getTabla9Values(size, material, isMetallic) {
+    const matData = table9[material];
+    if (!matData || !matData[size]) return null;
+    const data = matData[size];
+    return {
+        R: isMetallic ? data.R_metal : data.R_noMetal,
+        X: data.X
+    };
+}
+
+// ==========================================
+// UI LOGIC
+// ==========================================
+
+function actualizarHP() {
+    const fases = document.getElementById('fases').value;
+    const sel = document.getElementById('hp');
+    sel.innerHTML = '';
+    const data = fases == 1 ? motorData.mono : motorData.tri;
+    const hps = Object.keys(data).map(Number).sort((a,b)=>a-b);
+    
+    hps.forEach(h => {
+        const opt = document.createElement('option');
+        opt.value = h;
+        if (h < 1) {
+            const frac = h < 0.2 ? '1/6' : h < 0.3 ? '1/4' : h < 0.4 ? '1/3' : h < 0.6 ? '1/2' : '3/4';
+            opt.text = frac + ' HP';
+        } else {
+            opt.text = h + ' HP';
+        }
+        sel.appendChild(opt);
+    });
+}
+
+function calcular() {
+    const fases = parseInt(document.getElementById('fases').value);
+    const volt = parseInt(document.getElementById('voltaje').value);
+    const hp = parseFloat(document.getElementById('hp').value);
+    const fp = parseFloat(document.getElementById('fp').value);
+    const eff = parseFloat(document.getElementById('eficiencia').value) / 100;
+    const material = document.getElementById('material').value;
+    const aislamiento = parseInt(document.getElementById('aislamiento').value);
+    const tempAmb = parseInt(document.getElementById('tempAmbiente').value);
+    const tempOp = parseInt(document.getElementById('tempOperacion').value);
+    const agrup = parseInt(document.getElementById('agrupamiento').value);
+    const isMetallic = document.getElementById('conduitMetalico').value === 'true';
+    const longitud = parseFloat(document.getElementById('longitud').value);
+    const maxCaida = parseFloat(document.getElementById('maxCaida').value);
+    const canalTipo = document.getElementById('canalizacion').value;
+    const proyecto = document.getElementById('proyecto').value || 'Sin especificar';
+    
+    // 1. Corriente Nominal
+    let Inom = getMotorCurrent(hp, volt, fases);
+    if (!Inom) {
+        const watts = hp * 746;
+        if (fases === 1) {
+            Inom = watts / (volt * fp * eff);
+        } else {
+            Inom = watts / (volt * fp * eff * Math.sqrt(3));
+        }
+    }
+    Inom = Math.round(Inom * 10) / 10;
+    
+    // 2. Corriente de diseño conductor (125%)
+    const Idis = Inom * 1.25;
+    
+    // 3. Factores de corrección
+    const fTemp = getTempFactor(aislamiento, tempAmb);
+    const fAgrup = groupFactors[agrup];
+    const ampCorregida = Idis / (fTemp * fAgrup);
+    
+    // 4. Selección de conductor por ampacidad
+    let selectedSize = null;
+    for (let s of sizeOrder) {
+        const amp = getAmpacity(s, material, aislamiento);
+        if (amp && amp >= ampCorregida) {
+            selectedSize = s;
+            break;
+        }
+    }
+    
+    if (!selectedSize) {
+        alert('Error: No se encontró conductor estándar para esta corriente. Consulte ingeniero.');
+        return;
+    }
+    
+    // 5. Verificación caída de tensión - PROCEDIMIENTO OFICIAL TABLA 9
+    let finalSize = selectedSize;
+    let caidaV = 0, caidaPct = 0;
+    let R75 = 0, X = 0, Rcorr = 0, Ze = 0;
+    let intentos = 0;
+    const sinPhi = Math.sqrt(1 - fp*fp);
+    const alpha = alphaTemp[material];
+    
+    while (intentos < 20) {
+        const tabla9Vals = getTabla9Values(finalSize, material, isMetallic);
+        if (!tabla9Vals) break;
+        
+        R75 = tabla9Vals.R;
+        X = tabla9Vals.X;
+        
+        // PASO 2: Corregir R por temperatura de operación
+        // R_T = R_75 × [1 + α(T_op - 75)]
+        Rcorr = R75 * (1 + alpha * (tempOp - 75));
+        
+        // PASO 4: Calcular Ze
+        Ze = Rcorr * fp + X * sinPhi;
+        
+        // PASO 5: Calcular ΔV
+        const Lkm = longitud / 1000;
+        if (fases === 1) {
+            caidaV = 2 * Idis * Lkm * Ze;  // Mono: factor 2 (ida y regreso)
+        } else {
+            caidaV = Math.sqrt(3) * Idis * Lkm * Ze;  // Tri: factor √3
+        }
+        
+        // PASO 6: Calcular porcentaje sobre voltaje nominal del circuito
+        // Mono: %ΔV = (ΔV / V_suministro_L-N_o_L-L) × 100
+        // Tri:  %ΔV = (ΔV / V_L-L) × 100
+        // En ambos casos 'volt' es el voltaje de suministro seleccionado por el usuario.
+        caidaPct = (caidaV / volt) * 100;
+        
+        // PASO 8: Decisión
+        if (caidaPct <= maxCaida) break;
+        
+        const next = nextSize(finalSize);
+        if (next === finalSize) break;
+        finalSize = next;
+        intentos++;
+    }
+    
+    // 6. Tierra física
+    const tierraSize = getGroundSize(Idis);
+    
+    // 7. Protección Schneider
+    // Art. 430-52 NOM-001-SEDE-2012 (Tabla 430-152):
+    // Interruptor termomagnético de tiempo inverso: máximo 250% de Inom
+    // El 125% es para el CONDUCTOR (Art. 430-22), NO para la protección.
+    // Se usa 250% para tolerar la corriente de arranque (inrush 6-8× Inom).
+    const breakerMin = Inom * 2.5;
+    const breakerSize = nextBreakerSize(breakerMin);
+    const breakerModel = breakerSize <= 63 ? 'iC60N' : breakerSize <= 125 ? 'NG125N' : breakerSize <= 250 ? 'PowerPact H' : 'PowerPact J';
+    
+    const contactor = nextContactor(Inom);
+    const rele = findRele(Inom);
+    
+    // 8. Canalización
+    const numCondActivos = fases === 1 ? 2 : 3;
+    const areaFase = wireAreas[finalSize] || 0.5;
+    const areaTierra = wireAreas[tierraSize] || 0.05;
+    const totalArea = numCondActivos * areaFase + areaTierra;
+    const tuboSize = getConduitSize(totalArea);
+    const fillPct = (totalArea / conduitAreas[tuboSize]) * 100;
+    
+    // Guardar para PDF
+    gResultados = {
+        fases, volt, hp, fp, eff, material, aislamiento, tempAmb, tempOp, fTemp, 
+        agrup, fAgrup, isMetallic, longitud, maxCaida, canalTipo, proyecto, 
+        Inom, Idis, ampCorregida, finalSize, tierraSize, 
+        R75, X, Rcorr, Ze, caidaV, caidaPct, sinPhi,
+        breakerModel, breakerSize, breakerMin: Inom * 2.5, contactor, rele, tuboSize, fillPct
+    };
+    
+    // ==========================================
+    // MOSTRAR RESULTADOS EN PANTALLA
+    // ==========================================
+    
+    document.getElementById('resInom').textContent = Inom.toFixed(1) + ' A';
+    document.getElementById('detInom').textContent = `${fases===1?'Monofásico':'Trifásico'} ${hp} HP @ ${volt}V | FP=${fp} | η=${(eff*100).toFixed(0)}%`;
+    
+    document.getElementById('resIdis').textContent = Idis.toFixed(1) + ' A';
+    
+    document.getElementById('resFtemp').textContent = fTemp.toFixed(2);
+    document.getElementById('resFagrup').textContent = fAgrup.toFixed(2);
+    document.getElementById('resAmpReq').textContent = ampCorregida.toFixed(1) + ' A';
+    
+    document.getElementById('resFase').textContent = awgToStr(finalSize) + ' ' + (material==='copper'?'Cu':'Al') + ' ' + aislamiento + '°C';
+    document.getElementById('detFase').textContent = `Ampacidad base: ${getAmpacity(finalSize, material, aislamiento)}A × ${fTemp} × ${fAgrup} = ${(getAmpacity(finalSize,material,aislamiento)*fTemp*fAgrup).toFixed(1)}A ≥ ${Idis.toFixed(1)}A`;
+    
+    const badgeFase = document.getElementById('badgeFase');
+    if (getAmpacity(finalSize,material,aislamiento)*fTemp*fAgrup >= Idis) {
+        badgeFase.textContent = 'CUMPLE'; badgeFase.className = 'badge badge-ok';
+    } else {
+        badgeFase.textContent = 'REVISAR'; badgeFase.className = 'badge badge-danger';
+    }
+    
+    document.getElementById('resTierra').textContent = awgToStr(tierraSize) + ' Cu';
+    document.getElementById('detTierra').textContent = `Art. 250.122 - Protección ≤ ${groundSizes.find(g=>g.g===tierraSize)?.max||'>6000'}A`;
+    
+    // Mostrar resultados de caída de tensión con procedimiento detallado
+    document.getElementById('resTabla9').textContent = `R₇₅ = ${R75.toFixed(3)} Ω/km | X = ${X.toFixed(3)} Ω/km`;
+    document.getElementById('detTabla9').textContent = `Tabla 9 NOM | Material: ${material==='copper'?'Cobre':'Aluminio'} | Conduit: ${isMetallic?'Metálico':'No metálico'}`;
+    
+    document.getElementById('resRcorr').textContent = Rcorr.toFixed(4) + ' Ω/km';
+    
+    document.getElementById('resZe').textContent = Ze.toFixed(4) + ' Ω/km';
+    
+    document.getElementById('resCaidaV').textContent = caidaV.toFixed(2) + ' V';
+    document.getElementById('detCaidaV').textContent = `${fases===1?'Mono':'Tri'}: ΔV = ${fases===1?'2':'√3'} × ${Idis.toFixed(1)}A × ${(longitud/1000).toFixed(3)}km × ${Ze.toFixed(4)}Ω/km`;
+    
+    document.getElementById('resCaidaPct').textContent = caidaPct.toFixed(2) + '%';
+    document.getElementById('detCaidaPct').textContent = `%ΔV = (${caidaV.toFixed(2)}V / ${volt}V) × 100 = ${caidaPct.toFixed(2)}% | Límite: ${maxCaida}%`;
+    
+    const badgeCaida = document.getElementById('badgeCaida');
+    if (caidaPct <= maxCaida) {
+        badgeCaida.textContent = 'DENTRO DE LÍMITE'; badgeCaida.className = 'badge badge-ok';
+    } else {
+        badgeCaida.textContent = 'EXCEDE LÍMITE'; badgeCaida.className = 'badge badge-danger';
+    }
+    
+    document.getElementById('resBreaker').textContent = breakerModel;
+    document.getElementById('resBreakerA').textContent = breakerSize + ' A';
+    document.getElementById('resBreakerBase').textContent = '250% Inom = ' + (Inom * 2.5).toFixed(1) + ' A → std ' + breakerSize + ' A';
+    
+    document.getElementById('resContactor').textContent = contactor.m;
+    document.getElementById('resContactorA').textContent = '≤ ' + contactor.i + ' A (AC-3)';
+    
+    document.getElementById('resRele').textContent = rele.m;
+    document.getElementById('resReleA').textContent = rele.min + '-' + rele.max + ' A';
+    
+    document.getElementById('resTubo').textContent = tuboSize + '" ' + canalTipo;
+    document.getElementById('detTubo').textContent = `${fases===1?3:4} conductores | Área total: ${totalArea.toFixed(3)} in² | Llenado: ${fillPct.toFixed(1)}%`;
+    
+    document.getElementById('resultados').style.display = 'block';
+    document.getElementById('resultados').scrollIntoView({behavior:'smooth'});
+}
+
+function exportarPDF() {
+    if (!gResultados.Inom) {
+        alert('Primero realice un cálculo para generar el reporte.');
+        return;
+    }
+    
+    const r = gResultados;
+    
+    // Llenar datos del reporte PDF
+    document.getElementById('pdfProyecto').textContent = r.proyecto;
+    document.getElementById('pdfFecha').textContent = new Date().toLocaleString('es-MX');
+    
+    document.getElementById('pdfFases').textContent = r.fases === 1 ? 'Monofásico' : 'Trifásico';
+    document.getElementById('pdfHP').textContent = r.hp + ' HP';
+    document.getElementById('pdfVoltaje').textContent = r.volt + ' V';
+    document.getElementById('pdfFP').textContent = r.fp;
+    document.getElementById('pdfEf').textContent = (r.eff * 100).toFixed(0) + '%';
+    document.getElementById('pdfInom').textContent = r.Inom.toFixed(1) + ' A';
+    document.getElementById('pdfIdis').textContent = r.Idis.toFixed(1) + ' A';
+    
+    document.getElementById('pdfMaterial').textContent = r.material === 'copper' ? 'Cobre' : 'Aluminio';
+    document.getElementById('pdfAislamiento').textContent = r.aislamiento + '°C (' + (r.aislamiento===60?'TW':r.aislamiento===75?'THW/THWN':'THHN/THWN-2') + ')';
+    document.getElementById('pdfTempAmb').textContent = r.tempAmb + '°C';
+    document.getElementById('pdfTempOp').textContent = r.tempOp + '°C';
+    document.getElementById('pdfConduitMetal').textContent = r.isMetallic ? 'Sí (EMT/IMC/RMC)' : 'No (PVC/Charola)';
+    document.getElementById('pdfFtemp').textContent = r.fTemp.toFixed(2);
+    document.getElementById('pdfAgrup').textContent = r.agrup + (r.agrup===3?' conductores':' (factor aplicado)');
+    document.getElementById('pdfFagrup').textContent = r.fAgrup.toFixed(2);
+    document.getElementById('pdfLong').textContent = r.longitud + ' m';
+    document.getElementById('pdfMaxCaida').textContent = r.maxCaida + '%';
+    
+    document.getElementById('pdfFaseSize').textContent = awgToStr(r.finalSize);
+    document.getElementById('pdfFaseAmp').textContent = getAmpacity(r.finalSize, r.material, r.aislamiento) + ' A';
+    document.getElementById('pdfFaseAmpCor').textContent = (getAmpacity(r.finalSize, r.material, r.aislamiento) * r.fTemp * r.fAgrup).toFixed(1) + ' A';
+    document.getElementById('pdfFaseStatus').textContent = (getAmpacity(r.finalSize, r.material, r.aislamiento) * r.fTemp * r.fAgrup >= r.Idis) ? 'CUMPLE' : 'NO CUMPLE';
+    
+    document.getElementById('pdfTierraSize').textContent = awgToStr(r.tierraSize) + ' Cu';
+    
+    // Datos detallados de caída de tensión para PDF
+    document.getElementById('pdfR75').textContent = r.R75.toFixed(4) + ' Ω/km';
+    document.getElementById('pdfX').textContent = r.X.toFixed(4) + ' Ω/km';
+    document.getElementById('pdfRcorr').textContent = r.Rcorr.toFixed(4) + ' Ω/km';
+    document.getElementById('pdfCosPhi').textContent = r.fp.toFixed(3);
+    document.getElementById('pdfSenPhi').textContent = r.sinPhi.toFixed(4);
+    document.getElementById('pdfZe').textContent = r.Ze.toFixed(4) + ' Ω/km';
+    document.getElementById('pdfCaidaV').textContent = r.caidaV.toFixed(2) + ' V';
+    document.getElementById('pdfCaidaPct').textContent = r.caidaPct.toFixed(2) + '%';
+    document.getElementById('pdfCaidaLim').textContent = r.maxCaida + '%';
+    document.getElementById('pdfCaidaStatus').textContent = r.caidaPct <= r.maxCaida ? 'DENTRO DE LÍMITE ✔' : 'EXCEDE LÍMITE ✘';
+    
+    document.getElementById('pdfBreakerModel').textContent = r.breakerModel;
+    document.getElementById('pdfBreakerSpec').textContent = r.breakerSize + ' A | ' + (r.fases===3?'3P':'1P') + ' | 10kA mín. | 250% Inom [Art. 430-52]';
+    document.getElementById('pdfContactorModel').textContent = r.contactor.m;
+    document.getElementById('pdfContactorSpec').textContent = r.contactor.i + ' A (AC-3) | Bobina ' + r.volt + 'V';
+    document.getElementById('pdfReleModel').textContent = r.rele.m;
+    document.getElementById('pdfReleSpec').textContent = r.rele.min + ' - ' + r.rele.max + ' A | Clase 10A';
+    
+    document.getElementById('pdfCanalTipo').textContent = r.canalTipo;
+    document.getElementById('pdfCanalSize').textContent = r.tuboSize + '"';
+    document.getElementById('pdfCanalFill').textContent = r.fillPct.toFixed(1) + '%';
+    
+    setTimeout(() => {
+        window.print();
+    }, 300);
+}
+
+// Inicializar
+actualizarHP();
+</script>
+
+</body>
+</html>
